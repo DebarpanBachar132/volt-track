@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VoltTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     /* =====================================================================
        1. DESIGN TOKENS — BASE GREEN, CREAM & WARM GOLD PALETTE (INTACT)
@@ -1289,11 +1292,91 @@
     }
 
     @media (max-width: 680px) {
-      body { padding: 14px 12px 30px; }
-      .kpi-grid, .vault-form-grid { grid-template-columns: 1fr; }
-      .backup-actions { grid-template-columns: 1fr; }
-      .topbar { padding: 16px; }
-    }
+  :root {
+    --font-serif: "Libre Baskerville", Georgia, "Times New Roman", serif;
+    --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  body {
+    padding: 10px 8px 24px;
+  }
+  .topbar {
+    padding: 14px 12px;
+    gap: 12px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .brand {
+    justify-content: center;
+  }
+  .brand-text h1 {
+    font-size: 22px;
+  }
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
+  }
+  .nav-tabs {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-tab {
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    flex-shrink: 0;
+  }
+  .topbar-actions {
+    justify-content: center;
+  }
+  .sem-bar {
+    padding: 10px 12px;
+  }
+  .sem-pills-wrap {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sem-pills-wrap .hub-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .section-head {
+    padding: 16px 14px 12px;
+  }
+  .section-head h2 {
+    font-size: 20px;
+  }
+  .kpi-grid,
+  .vault-form-grid,
+  .backup-actions {
+    grid-template-columns: 1fr;
+  }
+  .score-input {
+    width: 58px;
+    height: 36px;
+    font-size: 14px;
+  }
+  table.smart-table {
+    min-width: 760px;
+  }
+  table.smart-table tbody td.course-col {
+    min-width: 180px;
+    padding-left: 14px;
+  }
+  .glass, .glass-card {
+    border-radius: 16px;
+  }
+}
   </style>
 </head>
 <body>
