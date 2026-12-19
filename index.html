@@ -1,0 +1,3151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltTrack</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS — BASE GREEN, CREAM & WARM GOLD PALETTE (INTACT)
+       ===================================================================== */
+    :root {
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Night Mode (Default): Deep Base Green, Cream text, Gold accents */
+      --bg-base: #132A1F;
+      --bg-gradient: radial-gradient(circle at 12% 15%, rgba(229, 193, 88, 0.10), transparent 38%),
+                     radial-gradient(circle at 88% 82%, rgba(56, 114, 83, 0.35), transparent 42%),
+                     linear-gradient(145deg, #132A1F 0%, #1B3B2B 52%, #0F2219 100%);
+
+      --glass-bg: rgba(27, 59, 43, 0.62);
+      --glass-card: rgba(36, 76, 56, 0.50);
+      --glass-border: rgba(249, 246, 238, 0.14);
+      --glass-highlight: rgba(229, 193, 88, 0.28);
+      --shadow-soft: 0 18px 42px rgba(6, 16, 11, 0.42);
+      --shadow-card: 0 10px 26px rgba(6, 16, 11, 0.28);
+
+      --text-primary: #F9F6EE;
+      --text-secondary: #DCD5C1;
+      --text-muted: #A9B8AE;
+
+      --accent-gold: #E5C158;
+      --accent-gold-strong: #D4A82A;
+      --accent-gold-soft: rgba(229, 193, 88, 0.16);
+      --accent-green: #58B884;
+      --accent-green-soft: rgba(88, 184, 132, 0.18);
+      --accent-cream-soft: rgba(249, 246, 238, 0.08);
+      --accent-danger: #F08A7E;
+      --accent-danger-soft: rgba(240, 138, 126, 0.16);
+
+      --input-bg: rgba(15, 34, 25, 0.68);
+      --input-border: rgba(249, 246, 238, 0.22);
+      --input-focus: #E5C158;
+      --input-dropped-bg: rgba(15, 34, 25, 0.38);
+
+      --table-head: rgba(15, 34, 25, 0.62);
+      --table-hover: rgba(249, 246, 238, 0.05);
+      --table-line: rgba(249, 246, 238, 0.10);
+
+      --track-bg: rgba(249, 246, 238, 0.14);
+      --btn-bg: rgba(249, 246, 238, 0.09);
+      --btn-hover: rgba(229, 193, 88, 0.20);
+      --nav-active-text: #132A1F;
+    }
+
+    [data-theme="light"] {
+      /* Day Mode: Warm Cream background, Deep Base Green text & accents, Gold highlights */
+      --bg-base: #F9F6EE;
+      --bg-gradient: radial-gradient(circle at 10% 12%, rgba(212, 168, 42, 0.14), transparent 36%),
+                     radial-gradient(circle at 90% 85%, rgba(27, 59, 43, 0.10), transparent 40%),
+                     linear-gradient(145deg, #F9F6EE 0%, #EFE9D5 55%, #F6F2E4 100%);
+
+      --glass-bg: rgba(255, 253, 247, 0.78);
+      --glass-card: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(27, 59, 43, 0.14);
+      --glass-highlight: rgba(212, 168, 42, 0.40);
+      --shadow-soft: 0 16px 38px rgba(27, 59, 43, 0.10);
+      --shadow-card: 0 8px 22px rgba(27, 59, 43, 0.07);
+
+      --text-primary: #1B3B2B;
+      --text-secondary: #375544;
+      --text-muted: #62786B;
+
+      --accent-gold: #C2961C;
+      --accent-gold-strong: #A67E14;
+      --accent-gold-soft: rgba(212, 168, 42, 0.16);
+      --accent-green: #244C38;
+      --accent-green-soft: rgba(36, 76, 56, 0.12);
+      --accent-cream-soft: rgba(27, 59, 43, 0.05);
+      --accent-danger: #B84235;
+      --accent-danger-soft: rgba(184, 66, 53, 0.11);
+
+      --input-bg: rgba(255, 255, 255, 0.92);
+      --input-border: rgba(27, 59, 43, 0.22);
+      --input-focus: #C2961C;
+      --input-dropped-bg: rgba(239, 233, 213, 0.55);
+
+      --table-head: rgba(239, 233, 213, 0.85);
+      --table-hover: rgba(212, 168, 42, 0.08);
+      --table-line: rgba(27, 59, 43, 0.10);
+
+      --track-bg: rgba(27, 59, 43, 0.12);
+      --btn-bg: rgba(27, 59, 43, 0.06);
+      --btn-hover: rgba(212, 168, 42, 0.20);
+      --nav-active-text: #F9F6EE;
+    }
+
+    /* =====================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    body {
+      padding: 24px 28px 40px;
+    }
+
+    h1, h2, h3, .serif-heading {
+      font-family: var(--font-serif);
+      margin: 0;
+      letter-spacing: 0.2px;
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+    .orb-one { width: 420px; height: 420px; top: -140px; left: -100px; background: var(--accent-gold-soft); }
+    .orb-two { width: 460px; height: 460px; bottom: -160px; right: -120px; background: var(--accent-green-soft); }
+
+    /* =====================================================================
+       3. CONTAINER & GLASS SURFACES
+       ===================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .glass-card {
+      background: var(--glass-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* =====================================================================
+       4. TOP HEADER & SPA TAB NAVIGATION
+       ===================================================================== */
+    .topbar {
+      padding: 18px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-strong));
+      color: #132A1F;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(212, 168, 42, 0.30);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--accent-cream-soft);
+      border: 1px solid var(--glass-border);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.22s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+      background: var(--btn-hover);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-strong));
+      color: #132A1F;
+      box-shadow: 0 4px 14px rgba(212, 168, 42, 0.28);
+    }
+
+    [data-theme="light"] .nav-tab.active {
+      background: linear-gradient(135deg, #1B3B2B, #244C38);
+      color: #F9F6EE;
+      box-shadow: 0 4px 14px rgba(27, 59, 43, 0.25);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       5. SEMESTER SELECTOR BAR (FOR CT & STUDY VAULT PAGES)
+       ===================================================================== */
+    .sem-bar {
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sem-bar-label {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-right: 4px;
+    }
+
+    [data-theme="light"] .sem-bar-label {
+      color: var(--accent-green);
+    }
+
+    .sem-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* =====================================================================
+       6. BUTTONS
+       ===================================================================== */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--btn-bg);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--btn-hover);
+      border-color: var(--glass-highlight);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-strong));
+      color: #132A1F;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(212, 168, 42, 0.25);
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.06);
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-strong));
+    }
+
+    .btn-danger {
+      color: var(--accent-danger);
+      border-color: rgba(240, 138, 126, 0.30);
+      background: var(--accent-danger-soft);
+    }
+
+    .btn-danger:hover {
+      background: rgba(240, 138, 126, 0.24);
+    }
+
+    /* =====================================================================
+       7. PAGE VISIBILITY & TRANSITION
+       ===================================================================== */
+    .page-view {
+      display: none;
+      flex-direction: column;
+      gap: 22px;
+      animation: pageFade 0.28s ease;
+    }
+
+    .page-view.active {
+      display: flex;
+    }
+
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      padding: 22px 28px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--table-line);
+    }
+
+    .section-head h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-head p {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-cream-soft);
+      border: 1px solid var(--glass-border);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .dot-gold { background: var(--accent-gold); }
+    .dot-muted { background: var(--text-muted); opacity: 0.5; }
+
+    /* =====================================================================
+       8. TABLES & INPUTS
+       ===================================================================== */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    table.smart-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1020px;
+    }
+
+    table.smart-table thead th {
+      background: var(--table-head);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      padding: 15px 12px;
+      text-align: center;
+      border-bottom: 1px solid var(--table-line);
+      white-space: nowrap;
+    }
+
+    table.smart-table thead th.col-left {
+      text-align: left;
+      padding-left: 28px;
+    }
+
+    table.smart-table thead th .th-sub {
+      display: block;
+      font-weight: 500;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      text-transform: none;
+      letter-spacing: 0.2px;
+    }
+
+    table.smart-table tbody tr {
+      border-bottom: 1px solid var(--table-line);
+      transition: background 0.18s ease;
+    }
+
+    table.smart-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    table.smart-table tbody tr:hover {
+      background: var(--table-hover);
+    }
+
+    table.smart-table tbody td {
+      padding: 18px 12px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 14.5px;
+    }
+
+    table.smart-table tbody td.course-col {
+      text-align: left;
+      padding-left: 28px;
+      min-width: 260px;
+    }
+
+    .course-code {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.3px;
+    }
+
+    [data-theme="light"] .course-code {
+      color: var(--accent-green);
+    }
+
+    .course-title {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .ct-input-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .score-input {
+      width: 68px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      text-align: center;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .score-input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px var(--accent-gold-soft);
+    }
+
+    .score-input.counted {
+      border-color: var(--accent-gold);
+    }
+
+    .score-input.dropped {
+      background: var(--input-dropped-bg);
+      border-style: dashed;
+      border-color: var(--text-muted);
+      color: var(--text-muted);
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+
+    .dropped-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent-danger);
+      min-height: 13px;
+    }
+
+    .avg-display {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .avg-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-aplus {
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold);
+      border-color: rgba(229, 193, 88, 0.40);
+    }
+
+    .badge-good {
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+      border-color: rgba(88, 184, 132, 0.35);
+    }
+
+    .badge-mid {
+      background: var(--accent-cream-soft);
+      color: var(--text-secondary);
+      border-color: var(--glass-border);
+    }
+
+    .badge-low {
+      background: var(--accent-danger-soft);
+      color: var(--accent-danger);
+      border-color: rgba(240, 138, 126, 0.35);
+    }
+
+    /* =====================================================================
+       9. ANALYTICS, KPI & PROGRESS
+       ===================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .kpi-card {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-gold), transparent);
+      opacity: 0.7;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .kpi-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 22px;
+    }
+
+    .chart-box {
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .chart-head h3 {
+      font-size: 20px;
+      color: var(--text-primary);
+    }
+
+    .chart-head span {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .canvas-container {
+      width: 100%;
+      height: 320px;
+      position: relative;
+    }
+
+    #ctBarChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .progress-box {
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .progress-box h3 {
+      font-size: 20px;
+      color: var(--text-primary);
+    }
+
+    .progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .course-prog-item {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--accent-cream-soft);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .course-prog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .course-prog-top strong {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      color: var(--accent-gold);
+    }
+
+    [data-theme="light"] .course-prog-top strong {
+      color: var(--accent-green);
+    }
+
+    .course-prog-top span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .fill-gold {
+      background: linear-gradient(90deg, var(--accent-gold-strong), var(--accent-gold));
+    }
+
+    .fill-green {
+      background: linear-gradient(90deg, #2E7D54, var(--accent-green));
+    }
+
+    /* =====================================================================
+       10. GOALS & BACKUP
+       ===================================================================== */
+    .goals-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 22px;
+    }
+
+    .goal-select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .goal-select:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .panel-pad {
+      padding: 24px 26px;
+    }
+
+    .panel-pad h3 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .panel-pad > p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    table.scale-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    table.scale-table th, table.scale-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--table-line);
+      text-align: left;
+    }
+
+    table.scale-table th {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    table.scale-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.scale-table td:last-child {
+      text-align: right;
+      font-weight: 600;
+      color: var(--accent-gold);
+    }
+
+    [data-theme="light"] table.scale-table td:last-child {
+      color: var(--accent-green);
+    }
+
+    .backup-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .backup-actions .btn {
+      justify-content: center;
+      padding: 12px 14px;
+    }
+
+    /* =====================================================================
+       11. STUDY VAULT (NEW — RESOURCES, YOUTUBE, SLIDES, BOOKS, PYQ, ASSIGNMENTS)
+       ===================================================================== */
+    .vault-form-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1.2fr 1.8fr auto;
+      gap: 10px;
+      align-items: end;
+      padding: 20px 26px 22px;
+    }
+
+    .vault-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .vault-field label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+
+    .vault-input, .vault-select {
+      height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      padding: 0 12px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+      width: 100%;
+    }
+
+    .vault-input:focus, .vault-select:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px var(--accent-gold-soft);
+    }
+
+    .vault-courses-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .vault-course-card {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .vault-course-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--table-line);
+    }
+
+    .vault-cat-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .vault-cat-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .vault-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--accent-cream-soft);
+      border: 1px solid var(--glass-border);
+    }
+
+    .vault-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .vault-item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .vault-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vault-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .vault-empty {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 4px 2px;
+    }
+
+    /* =====================================================================
+       12. ACADEMIC HUB (CGPA)
+       ===================================================================== */
+    .hub-subnav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 24px;
+    }
+
+    .hub-pill {
+      border: 1px solid var(--glass-border);
+      background: var(--accent-cream-soft);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .hub-pill:hover {
+      background: var(--btn-hover);
+      color: var(--text-primary);
+      border-color: var(--glass-highlight);
+    }
+
+    .hub-pill.active {
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-strong));
+      color: #132A1F;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(212, 168, 42, 0.25);
+    }
+
+    [data-theme="light"] .hub-pill.active {
+      background: linear-gradient(135deg, #1B3B2B, #244C38);
+      color: #F9F6EE;
+    }
+
+    .hub-pill .pill-gpa {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      opacity: 0.85;
+      margin-left: 2px;
+    }
+
+    .hub-formula-bar {
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .hub-formula-eq {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    [data-theme="light"] .hub-formula-eq {
+      color: var(--accent-green);
+    }
+
+    .hub-select {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .hub-select:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .hub-elective-select {
+      margin-top: 6px;
+      width: 100%;
+      max-width: 310px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      color: var(--accent-gold);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    [data-theme="light"] .hub-elective-select {
+      color: var(--accent-green);
+    }
+
+    .hub-overview-layout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .hub-ring-card {
+      padding: 22px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 210px;
+    }
+
+    .hub-ring-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+    }
+
+    .hub-ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hub-ring-val {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .hub-ring-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .hub-predict-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      margin-top: 10px;
+    }
+
+    .hub-predict-input {
+      width: 200px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      padding: 0 14px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .hub-predict-input:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .hub-predict-result {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--accent-cream-soft);
+      border: 1px solid var(--glass-border);
+      font-size: 14px;
+      color: var(--text-primary);
+      display: none;
+    }
+
+    .hub-predict-result.show {
+      display: block;
+    }
+
+    .hub-grade-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    /* =====================================================================
+       13. TOAST & CONFIRM MODAL
+       ===================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--accent-gold);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: var(--shadow-soft);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(10, 22, 16, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .modal-box p {
+      margin: 0 0 22px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .modal-btns {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.35;
+    }
+
+    /* =====================================================================
+       14. RESPONSIVE ADJUSTMENTS
+       ===================================================================== */
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .analytics-grid, .goals-grid, .vault-courses-grid { grid-template-columns: 1fr; }
+      .hub-overview-layout { grid-template-columns: 1fr; }
+      .vault-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      body { padding: 14px 12px 30px; }
+      .kpi-grid, .vault-form-grid { grid-template-columns: 1fr; }
+      .backup-actions { grid-template-columns: 1fr; }
+      .topbar { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-orb orb-one"></div>
+  <div class="ambient-orb orb-two"></div>
+
+  <div class="app-shell">
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="glass topbar">
+      <div class="brand">
+        <div class="brand-mark">VT</div>
+        <div class="brand-text">
+          <h1>VoltTrack</h1>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary Pages">
+        <button class="nav-tab active" data-tab="page-entry">📝 CT Marks &amp; Entry</button>
+        <button class="nav-tab" data-tab="page-analytics">📊 Analytics &amp; Progress</button>
+        <button class="nav-tab" data-tab="page-goals">🎯 Goals &amp; Backup</button>
+        <button class="nav-tab" data-tab="page-vault">📚 Study Vault</button>
+        <button class="nav-tab" data-tab="page-hub">🎓 Academic Hub (CGPA)</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="themeToggle" class="btn" title="Switch Day / Night Mode">☀️ Day Mode</button>
+      </div>
+    </header>
+
+    <!-- ==================== SHARED SEMESTER SELECTOR (FOR CT & VAULT) ==================== -->
+    <section id="ctSemBar" class="glass sem-bar">
+      <div class="sem-pills-wrap" id="ctSemPills"></div>
+    </section>
+
+    <!-- ==================== PAGE 1: CT MARKS & ENTRY ==================== -->
+    <main id="page-entry" class="page-view active">
+      <section class="glass">
+        <div class="section-head">
+          <div>
+            <h2 id="entryHeading">CT Marks &amp; Entry</h2>
+            <p>Enter Class Test scores (out of 20), Assignment (10), and Attendance (10) for theory courses. Changes auto-save locally.</p>
+          </div>
+          <div class="legend-pills">
+            <span class="legend-pill"><span class="dot dot-gold"></span> Counted in Best 3</span>
+            <span class="legend-pill"><span class="dot dot-muted"></span> Dropped (Lowest of 4)</span>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="smart-table">
+            <thead>
+              <tr>
+                <th class="col-left">Course</th>
+                <th>CT 1 <span class="th-sub">out of 20</span></th>
+                <th>CT 2 <span class="th-sub">out of 20</span></th>
+                <th>CT 3 <span class="th-sub">out of 20</span></th>
+                <th>CT 4 <span class="th-sub">out of 20</span></th>
+                <th>Best-3 Avg <span class="th-sub">out of 20</span></th>
+                <th>Assignment <span class="th-sub">out of 10</span></th>
+                <th>Attendance <span class="th-sub">out of 10</span></th>
+                <th>CT Grade <span class="th-sub">auto-linked</span></th>
+              </tr>
+            </thead>
+            <tbody id="entryTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== PAGE 2: ANALYTICS & PROGRESS ==================== -->
+    <main id="page-analytics" class="page-view">
+      <section class="kpi-grid">
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Overall Best-3 CT Avg</div>
+          <div class="kpi-val" id="kpiAvg">0.00 / 20</div>
+          <div class="kpi-meta" id="kpiAvgPct">0.0% across active courses</div>
+        </div>
+
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Completed CTs</div>
+          <div class="kpi-val" id="kpiCompleted">0 / 0</div>
+          <div class="kpi-meta" id="kpiCompletedPct">0% of semester tests entered</div>
+        </div>
+
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Best Course</div>
+          <div class="kpi-val" id="kpiBestCourse">—</div>
+          <div class="kpi-meta" id="kpiBestScore">No scores entered yet</div>
+        </div>
+
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Target Achievable</div>
+          <div class="kpi-val" id="kpiTargetCount">0 / 0</div>
+          <div class="kpi-meta">Courses on track (Final ≤ 60)</div>
+        </div>
+      </section>
+
+      <section class="analytics-grid">
+        <div class="glass chart-box">
+          <div class="chart-head">
+            <h3>Best-3 CT Average Comparison</h3>
+            <span>Dashed Gold Line = 16.0 (80% A+ Benchmark)</span>
+          </div>
+          <div class="canvas-container">
+            <canvas id="ctBarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass progress-box">
+          <h3>Course Progress Overview</h3>
+          <div class="progress-list" id="progressList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== PAGE 3: GOALS & BACKUP ==================== -->
+    <main id="page-goals" class="page-view">
+      <section class="goals-grid">
+        <div class="glass">
+          <div class="section-head">
+            <div>
+              <h2>Semester Final Target Calculator</h2>
+              <p>Assumes: CT (20) + Assignment (10) + Attendance (10) + Semester Final (60) = 100 marks.</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="smart-table" style="min-width: 620px;">
+              <thead>
+                <tr>
+                  <th class="col-left">Course</th>
+                  <th>Internal Total <span class="th-sub">out of 40</span></th>
+                  <th>Target Grade <span class="th-sub">goal</span></th>
+                  <th>Final Marks Needed <span class="th-sub">out of 60</span></th>
+                </tr>
+              </thead>
+              <tbody id="goalsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="glass panel-pad">
+            <h3>Data Backup &amp; Restore</h3>
+            <p>All changes auto-save in your browser. Export a full backup of all semesters (CT + CGPA + Study Vault) anytime.</p>
+            <div class="backup-actions">
+              <button id="exportJsonBtn" class="btn btn-gold">⬇ Export JSON</button>
+              <button id="importJsonBtn" class="btn">⬆ Import JSON</button>
+              <button id="exportCsvBtn" class="btn">📄 Export CSV</button>
+              <button id="resetDataBtn" class="btn btn-danger">↺ Reset Sem CT</button>
+            </div>
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+          </div>
+
+          <div class="glass panel-pad">
+            <h3>RUET Grading Scale</h3>
+            <table class="scale-table">
+              <thead>
+                <tr>
+                  <th>Letter Grade</th>
+                  <th>GPA</th>
+                  <th style="text-align:right;">Marks Range</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>A+</td><td>4.00</td><td>80% and above</td></tr>
+                <tr><td>A</td><td>3.75</td><td>75% – 79%</td></tr>
+                <tr><td>A-</td><td>3.50</td><td>70% – 74%</td></tr>
+                <tr><td>B+</td><td>3.25</td><td>65% – 69%</td></tr>
+                <tr><td>B</td><td>3.00</td><td>60% – 64%</td></tr>
+                <tr><td>B-</td><td>2.75</td><td>55% – 59%</td></tr>
+                <tr><td>C+</td><td>2.50</td><td>50% – 54%</td></tr>
+                <tr><td>C</td><td>2.25</td><td>45% – 49%</td></tr>
+                <tr><td>D</td><td>2.00</td><td>40% – 44%</td></tr>
+                <tr><td>F</td><td>0.00</td><td>Below 40%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== PAGE 4: STUDY VAULT ==================== -->
+    <main id="page-vault" class="page-view">
+      <section class="glass">
+        <div class="section-head">
+          <div>
+            <h2 id="vaultHeading">Study Vault</h2>
+            <p>Organize YouTube classes, slides, books/PDFs, previous year questions, and assignments using web links or local laptop file paths (e.g., <code>E:\RUET\3-1\slide.pdf</code>).</p>
+          </div>
+          <div class="legend-pills">
+            <span class="legend-pill" id="vaultCountPill">0 saved items</span>
+          </div>
+        </div>
+
+        <form id="vaultAddForm" class="vault-form-grid">
+          <div class="vault-field">
+            <label for="vaultCourseSelect">Course</label>
+            <select id="vaultCourseSelect" class="vault-select" required></select>
+          </div>
+          <div class="vault-field">
+            <label for="vaultCategorySelect">Category</label>
+            <select id="vaultCategorySelect" class="vault-select" required>
+              <option value="youtube">🎥 YouTube Class</option>
+              <option value="slides">📑 Lecture Slide</option>
+              <option value="books">📘 Book / PDF</option>
+              <option value="pyq">❓ Previous Year Q.</option>
+              <option value="assignments">📝 Assignment</option>
+            </select>
+          </div>
+          <div class="vault-field">
+            <label for="vaultTitleInput">Title / Topic</label>
+            <input id="vaultTitleInput" type="text" class="vault-input" placeholder="e.g. Lec 01: Root Locus" required />
+          </div>
+          <div class="vault-field">
+            <label for="vaultLinkInput">URL or Local File Path</label>
+            <input id="vaultLinkInput" type="text" class="vault-input" placeholder="https://... or E:\RUET\file.pdf" required />
+          </div>
+          <button type="submit" class="btn btn-gold" style="height:40px; justify-content:center;">+ Add Item</button>
+        </form>
+      </section>
+
+      <section id="vaultCoursesGrid" class="vault-courses-grid"></section>
+    </main>
+
+    <!-- ==================== PAGE 5: ACADEMIC HUB (CGPA) ==================== -->
+    <main id="page-hub" class="page-view">
+      <section class="kpi-grid">
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Overall CGPA</div>
+          <div class="kpi-val" id="hubKpiCgpa">—</div>
+          <div class="kpi-meta" id="hubKpiStanding">Enter grades to calculate</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Credits Earned</div>
+          <div class="kpi-val" id="hubKpiCredits">0.00</div>
+          <div class="kpi-meta">Out of ~160 total credits</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Best Semester</div>
+          <div class="kpi-val" id="hubKpiBestSem">—</div>
+          <div class="kpi-meta" id="hubKpiBestGpa">No completed semester yet</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">Semesters Done</div>
+          <div class="kpi-val" id="hubKpiSemDone">0 / 8</div>
+          <div class="kpi-meta">8-Semester Curriculum</div>
+        </div>
+      </section>
+
+      <section class="glass hub-subnav" id="hubSubnav"></section>
+      <section id="hubContent" style="display:flex; flex-direction:column; gap:22px;"></section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Saved!</div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="modal-overlay">
+    <div class="glass modal-box">
+      <h3>Reset Current Semester CT Data?</h3>
+      <p id="resetModalDesc">This will clear every CT score, assignment, and attendance mark for the selected semester and reset targets back to A+ (80%).</p>
+      <div class="modal-btns">
+        <button id="cancelResetBtn" class="btn">Cancel</button>
+        <button id="confirmResetBtn" class="btn btn-danger">Yes, Clear Semester</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =================================================================
+         1. STORAGE KEYS & MASTER CURRICULUM (ALL 8 SEMESTERS)
+         ================================================================= */
+      const LEGACY_31_KEY = 'ruet_eee_31_green_cream_gold_v1';
+      const ALL_CT_STORAGE_KEY = 'volttrack_all_sem_ct_v1';
+      const VAULT_STORAGE_KEY = 'volttrack_study_vault_v1';
+      const THEME_KEY = 'ruet_eee_31_theme_v1';
+      const HUB_GRADES_KEY = 'eee_grades';
+      const HUB_ELECTIVES_KEY = 'eee_electives';
+
+      const VAULT_CATEGORIES = [
+        { key: 'youtube',     label: 'YouTube Classes',          icon: '🎥' },
+        { key: 'slides',      label: 'Lecture Slides',           icon: '📑' },
+        { key: 'books',       label: 'Books & PDFs',             icon: '📘' },
+        { key: 'pyq',         label: 'Previous Year Questions',  icon: '❓' },
+        { key: 'assignments', label: 'Assignments',              icon: '📝' }
+      ];
+
+      const GRADE_OPTIONS = [
+        { label: 'A+', min: 80, gpa: '4.00' },
+        { label: 'A',  min: 75, gpa: '3.75' },
+        { label: 'A-', min: 70, gpa: '3.50' },
+        { label: 'B+', min: 65, gpa: '3.25' },
+        { label: 'B',  min: 60, gpa: '3.00' },
+        { label: 'B-', min: 55, gpa: '2.75' },
+        { label: 'C+', min: 50, gpa: '2.50' },
+        { label: 'C',  min: 45, gpa: '2.25' },
+        { label: 'D',  min: 40, gpa: '2.00' }
+      ];
+
+      const HUB_GRADING = [
+        { label: 'A+', gp: 4.00 },
+        { label: 'A',  gp: 3.75 },
+        { label: 'A-', gp: 3.50 },
+        { label: 'B+', gp: 3.25 },
+        { label: 'B',  gp: 3.00 },
+        { label: 'B-', gp: 2.75 },
+        { label: 'C+', gp: 2.50 },
+        { label: 'C',  gp: 2.25 },
+        { label: 'D',  gp: 2.00 },
+        { label: 'F',  gp: 0.00 },
+        { label: 'I',  gp: null },
+        { label: '--', gp: null }
+      ];
+
+      const HUB_ELECTIVES = {
+        'Elective I': [
+          'Power System Stability and Control','High Voltage Engineering','Industrial Automation and Control',
+          'Digital Electronics II','VLSI Circuits and Design II','Fabrication and Processing Technology',
+          'Digital Communication','Information and Coding Theory','Introduction to Machine Learning'
+        ],
+        'Elective II': [
+          'Renewable Energy','Special Machines and AC Drives','Optoelectronics',
+          'Analog Integrated Circuits','Mobile Cellular Communication','Underwater Acoustic Signal Processing'
+        ],
+        'Elective I Sessional': ['Elective I Sessional (Lab)'],
+        'Elective III': [
+          'Internet of Things','High Voltage Transmission Systems','Biomedical Signals, Instrumentation and Measurements',
+          'Transducers and Instrumentation','Antennas and Propagation','Radar and Satellite Communication',
+          'Optical Fiber Communication','Artificial Intelligence and Advanced Machine Learning',
+          'Robotics and Automation','Advanced Embedded System Design','Computer Networks'
+        ],
+        'Elective III Sessional': ['Elective III Sessional (Lab)'],
+        'Elective IV': [
+          'Nuclear Power Engineering','Smart Grids','Integrated Optics','Semiconductor Devices',
+          'Photovoltaic System Design','Multimedia Communication'
+        ],
+        'Elective V': [
+          'Power System Operation and Control','Power System Reliability','Compound Semiconductor Devices',
+          'Nanotechnology and Nanoelectronics','Wireless Communication','Microwave Devices and Circuits',
+          'Telecommunication Networks'
+        ]
+      };
+
+      const HUB_SEMESTERS = [
+        {
+          id: 's1', short: '1-1', name: '1st Year Odd', icon: '①',
+          courses: [
+            { code:'EEE 1101', name:'Electrical Circuits I', credit:3.00 },
+            { code:'EEE 1102', name:'Electrical Circuits I Sessional', credit:1.50 },
+            { code:'CSE 1111', name:'Computer Programming', credit:3.00 },
+            { code:'CSE 1112', name:'Computer Programming Sessional', credit:1.50 },
+            { code:'Math 1101', name:'Engineering Mathematics I', credit:3.00 },
+            { code:'Phy 1111', name:'Physics', credit:3.00 },
+            { code:'Phy 1112', name:'Physics Sessional', credit:0.75 },
+            { code:'Hum 1111', name:'Technical English', credit:3.00 },
+            { code:'Hum 1112', name:'Technical English Sessional', credit:0.75 }
+          ]
+        },
+        {
+          id: 's2', short: '1-2', name: '1st Year Even', icon: '②',
+          courses: [
+            { code:'EEE 1201', name:'Electrical Circuits II', credit:3.00 },
+            { code:'EEE 1202', name:'Electrical Circuits II Sessional', credit:0.75 },
+            { code:'EEE 1203', name:'Electronics I', credit:3.00 },
+            { code:'EEE 1204', name:'Electronics I Sessional', credit:1.50 },
+            { code:'EEE 1205', name:'Electrical Engineering Materials', credit:3.00 },
+            { code:'Chem 1211', name:'Chemistry', credit:3.00 },
+            { code:'Chem 1212', name:'Chemistry Sessional', credit:0.75 },
+            { code:'Math 1201', name:'Engineering Mathematics II', credit:3.00 },
+            { code:'ME 1200', name:'Engineering Drawing', credit:0.75 }
+          ]
+        },
+        {
+          id: 's3', short: '2-1', name: '2nd Year Odd', icon: '③',
+          courses: [
+            { code:'EEE 2103', name:'Electronics II', credit:3.00 },
+            { code:'EEE 2104', name:'Electronics II Sessional', credit:1.50 },
+            { code:'EEE 2107', name:'Electromagnetic Fields and Waves', credit:3.00 },
+            { code:'EEE 2113', name:'Digital Electronics I', credit:3.00 },
+            { code:'EEE 2114', name:'Digital Electronics I Sessional', credit:0.75 },
+            { code:'Math 2101', name:'Engineering Mathematics III', credit:3.00 },
+            { code:'ME 2101', name:'Basic Mechanical Engineering', credit:3.00 },
+            { code:'ME 2102', name:'Basic Mechanical Engineering Sessional', credit:0.75 },
+            { code:'Hum 2100', name:'History of Independence', credit:0.75 }
+          ]
+        },
+        {
+          id: 's4', short: '2-2', name: '2nd Year Even', icon: '④',
+          courses: [
+            { code:'Math 2201', name:'Engineering Mathematics IV', credit:3.00 },
+            { code:'EEE 2201', name:'Signals and Linear Systems', credit:3.00 },
+            { code:'EEE 2207', name:'Electrical Machines I', credit:3.00 },
+            { code:'EEE 2208', name:'Electrical Machines I Sessional', credit:1.50 },
+            { code:'EEE 2211', name:'Measurements and Instrumentation', credit:3.00 },
+            { code:'EEE 2212', name:'Measurements and Instrumentation Sessional', credit:1.50 },
+            { code:'EEE 2213', name:'VLSI Circuits and Design I', credit:3.00 },
+            { code:'EEE 2214', name:'VLSI Circuits and Design I Sessional', credit:1.50 }
+          ]
+        },
+        {
+          id: 's5', short: '3-1', name: '3rd Year Odd', icon: '⑤',
+          courses: [
+            { code:'EEE 3100', name:'Electronics Shop Practice', credit:1.50 },
+            { code:'EEE 3105', name:'Control System Engineering', credit:3.00 },
+            { code:'EEE 3106', name:'Control System Engineering Sessional', credit:0.75 },
+            { code:'EEE 3107', name:'Electrical Machines II', credit:3.00 },
+            { code:'EEE 3108', name:'Electrical Machines II Sessional', credit:1.50 },
+            { code:'EEE 3109', name:'Computational Methods in Engineering', credit:3.00 },
+            { code:'EEE 3110', name:'Computational Methods in Engineering Sessional', credit:1.50 },
+            { code:'EEE 3111', name:'Power Systems I', credit:3.00 },
+            { code:'EEE 3117', name:'Communication Engineering I', credit:3.00 },
+            { code:'EEE 3118', name:'Communication Engineering I Sessional', credit:0.75 }
+          ]
+        },
+        {
+          id: 's6', short: '3-2', name: '3rd Year Even', icon: '⑥',
+          courses: [
+            { code:'EEE 3200', name:'Technical Seminar', credit:0.75 },
+            { code:'EEE 3202', name:'Capstone Project Design I', credit:0.75 },
+            { code:'EEE 3203', name:'Power Electronics', credit:3.00 },
+            { code:'EEE 3204', name:'Power Electronics Sessional', credit:0.75 },
+            { code:'EEE 3207', name:'Digital Signal Processing', credit:3.00 },
+            { code:'EEE 3208', name:'Digital Signal Processing Sessional', credit:0.75 },
+            { code:'EEE 3211', name:'Power Systems II', credit:3.00 },
+            { code:'EEE 3212', name:'Power Systems II Sessional', credit:1.50 },
+            { code:'EEE 3217', name:'Communication Engineering II', credit:3.00 },
+            { code:'EEE 3218', name:'Communication Engineering II Sessional', credit:0.75 },
+            { code:'Hum 3211', name:'Financial Account and Economic Analysis', credit:3.00 }
+          ]
+        },
+        {
+          id: 's7', short: '4-1', name: '4th Year Odd', icon: '⑦',
+          courses: [
+            { code:'EEE 4000a', name:'Project and Thesis', credit:1.00 },
+            { code:'EEE 4002', name:'Capstone Project Design II', credit:0.75 },
+            { code:'EEE 4100', name:'Electrical Services Design', credit:1.50 },
+            { code:'EEE 4109', name:'Microprocessors and Embedded Systems', credit:3.00 },
+            { code:'EEE 4110', name:'Microprocessors and Embedded Systems Sessional', credit:1.50 },
+            { code:'EEE 4111', name:'Power Plant Engineering and Economy', credit:3.00 },
+            { code:'IPE 4111', name:'Engineering Management, Laws and Safety', credit:3.00 },
+            { code:'EEE 4116', name:'Industrial Training', credit:1.00 },
+            { code:'EL1', name:'Elective I', credit:3.00, elective:'Elective I' },
+            { code:'EL1S', name:'Elective I Sessional', credit:0.75, elective:'Elective I Sessional' },
+            { code:'EL2', name:'Elective II', credit:3.00, elective:'Elective II' }
+          ]
+        },
+        {
+          id: 's8', short: '4-2', name: '4th Year Even', icon: '⑧',
+          courses: [
+            { code:'EEE 4000b', name:'Project and Thesis', credit:2.00 },
+            { code:'EEE 4211', name:'Power System Protection and Switchgear', credit:3.00 },
+            { code:'EEE 4212', name:'Power System Protection and Switchgear Sessional', credit:0.75 },
+            { code:'EEE 4217', name:'Microwave Engineering', credit:3.00 },
+            { code:'EEE 4218', name:'Microwave Engineering Sessional', credit:0.75 },
+            { code:'Hum 4212', name:'Environmental Ethics, Sustainability and Innovation', credit:1.50 },
+            { code:'EL3', name:'Elective III', credit:3.00, elective:'Elective III' },
+            { code:'EL3S', name:'Elective III Sessional', credit:0.75, elective:'Elective III Sessional' },
+            { code:'EL4', name:'Elective IV', credit:3.00, elective:'Elective IV' },
+            { code:'EL5', name:'Elective V', credit:3.00, elective:'Elective V' }
+          ]
+        }
+      ];
+
+      function getTheoryCoursesForSem(semId) {
+        const sem = HUB_SEMESTERS.find(function (s) { return s.id === semId; });
+        if (!sem) return [];
+        return sem.courses.filter(function (c) {
+          const n = c.name.toLowerCase();
+          return c.credit === 3.00 && !n.includes('sessional') && !n.includes('lab') && !n.includes('thesis') && !n.includes('drawing') && !n.includes('practice');
+        });
+      }
+
+      /* =================================================================
+         2. STATE & STORAGE (CT + STUDY VAULT + CGPA)
+         ================================================================= */
+      let ctSemId = 's5';
+      let allCtData = {};
+      let vaultData = {}; // { s5: { 'EEE 3105': { youtube: [], slides: [], books: [], pyq: [], assignments: [] } } }
+      let hubGrades = {};
+      let hubElectives = {};
+      let hubActiveView = 's5';
+      let toastTimer = null;
+
+      function createDefaultTheoryList(semId) {
+        const theory = getTheoryCoursesForSem(semId);
+        return theory.map(function (c) {
+          return {
+            code: c.code,
+            name: c.name,
+            cts: ['', '', '', ''],
+            assignment: '',
+            attendance: '',
+            target: 80
+          };
+        });
+      }
+
+      function loadAllCtData() {
+        try {
+          const raw = localStorage.getItem(ALL_CT_STORAGE_KEY);
+          if (raw) allCtData = JSON.parse(raw) || {};
+        } catch (err) { allCtData = {}; }
+
+        if (!allCtData.s5) {
+          try {
+            const legacy = localStorage.getItem(LEGACY_31_KEY);
+            if (legacy) {
+              const parsed = JSON.parse(legacy);
+              if (Array.isArray(parsed) && parsed.length > 0) allCtData.s5 = parsed;
+            }
+          } catch (err) {}
+        }
+
+        HUB_SEMESTERS.forEach(function (sem) {
+          if (!Array.isArray(allCtData[sem.id]) || allCtData[sem.id].length === 0) {
+            allCtData[sem.id] = createDefaultTheoryList(sem.id);
+          }
+        });
+        saveAllCtData();
+      }
+
+      function saveAllCtData() {
+        try {
+          localStorage.setItem(ALL_CT_STORAGE_KEY, JSON.stringify(allCtData));
+          if (allCtData.s5) localStorage.setItem(LEGACY_31_KEY, JSON.stringify(allCtData.s5));
+        } catch (err) {}
+      }
+
+      function loadVaultData() {
+        try {
+          const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+          if (raw) vaultData = JSON.parse(raw) || {};
+        } catch (err) { vaultData = {}; }
+      }
+
+      function saveVaultData() {
+        try {
+          localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(vaultData));
+        } catch (err) {}
+      }
+
+      function getActiveCourses() {
+        return allCtData[ctSemId] || [];
+      }
+
+      function loadHubData() {
+        try {
+          const g = localStorage.getItem(HUB_GRADES_KEY);
+          const e = localStorage.getItem(HUB_ELECTIVES_KEY);
+          if (g) hubGrades = JSON.parse(g);
+          if (e) hubElectives = JSON.parse(e);
+        } catch (err) {}
+      }
+
+      function saveHubData() {
+        try {
+          localStorage.setItem(HUB_GRADES_KEY, JSON.stringify(hubGrades));
+          localStorage.setItem(HUB_ELECTIVES_KEY, JSON.stringify(hubElectives));
+        } catch (err) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2300);
+      }
+
+      function clampNumber(val, min, max) {
+        if (val === '' || val === null || val === undefined) return null;
+        const n = parseFloat(val);
+        if (isNaN(n)) return null;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function getGradeInfo(pct) {
+        if (pct >= 80) return { label: 'A+', cls: 'badge-aplus' };
+        if (pct >= 75) return { label: 'A',  cls: 'badge-good' };
+        if (pct >= 70) return { label: 'A-', cls: 'badge-good' };
+        if (pct >= 65) return { label: 'B+', cls: 'badge-mid' };
+        if (pct >= 60) return { label: 'B',  cls: 'badge-mid' };
+        if (pct >= 55) return { label: 'B-', cls: 'badge-mid' };
+        if (pct >= 50) return { label: 'C+', cls: 'badge-mid' };
+        if (pct >= 45) return { label: 'C',  cls: 'badge-low' };
+        if (pct >= 40) return { label: 'D',  cls: 'badge-low' };
+        return { label: 'F', cls: 'badge-low' };
+      }
+
+      function computeMetrics(course) {
+        const entries = [];
+        for (let i = 0; i < 4; i++) {
+          const v = clampNumber(course.cts[i], 0, 20);
+          if (v !== null) entries.push({ index: i, val: v });
+        }
+
+        const sorted = entries.slice().sort(function (a, b) {
+          return b.val - a.val;
+        });
+
+        const bestCount = Math.min(3, sorted.length);
+        const bestItems = sorted.slice(0, bestCount);
+        const bestIndices = bestItems.map(function (item) { return item.index; });
+        const droppedIndex = entries.length === 4 ? sorted[3].index : -1;
+
+        let bestAvg = 0;
+        if (bestCount > 0) {
+          bestAvg = bestItems.reduce(function (sum, item) { return sum + item.val; }, 0) / bestCount;
+        }
+
+        const ctPct = (bestAvg / 20) * 100;
+        const grade = bestCount > 0 ? getGradeInfo(ctPct) : { label: 'N/A', cls: 'badge-mid' };
+
+        const assignment = clampNumber(course.assignment, 0, 10) || 0;
+        const attendance = clampNumber(course.attendance, 0, 10) || 0;
+        const internalTotal = bestAvg + assignment + attendance;
+
+        const target = typeof course.target === 'number' ? course.target : 80;
+        const neededFinal = target - internalTotal;
+        const targetProgress = Math.min(100, Math.max(0, (internalTotal / target) * 100));
+
+        return {
+          completedCts: entries.length,
+          bestCount: bestCount,
+          bestIndices: bestIndices,
+          droppedIndex: droppedIndex,
+          bestAvg: bestAvg,
+          ctPct: ctPct,
+          grade: grade,
+          assignment: assignment,
+          attendance: attendance,
+          internalTotal: internalTotal,
+          target: target,
+          neededFinal: neededFinal,
+          targetProgress: targetProgress,
+          achievable: neededFinal <= 60
+        };
+      }
+
+      /* =================================================================
+         3. SPA TAB NAVIGATION
+         ================================================================= */
+      const tabButtons = document.querySelectorAll('.nav-tab');
+      const pages = document.querySelectorAll('.page-view');
+      const ctSemBar = document.getElementById('ctSemBar');
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.dataset.tab;
+          tabButtons.forEach(function (b) { b.classList.remove('active'); });
+          pages.forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById(targetId).classList.add('active');
+
+          ctSemBar.style.display = targetId === 'page-hub' ? 'none' : 'flex';
+
+          if (targetId === 'page-analytics') {
+            requestAnimationFrame(drawBarChart);
+          } else if (targetId === 'page-vault') {
+            renderVaultView();
+          } else if (targetId === 'page-hub') {
+            renderHubAll();
+          }
+        });
+      });
+
+      /* =================================================================
+         4. BUILD CT / VAULT SEMESTER SELECTOR PILLS
+         ================================================================= */
+      function renderCtSemPills() {
+        const wrap = document.getElementById('ctSemPills');
+        wrap.innerHTML = '<span class="sem-bar-label">Semester:</span>';
+
+        HUB_SEMESTERS.forEach(function (sem) {
+          const btn = document.createElement('button');
+          btn.className = 'hub-pill' + (ctSemId === sem.id ? ' active' : '');
+          btn.textContent = sem.icon + ' ' + sem.short + ' (' + sem.name.replace('Year ', '') + ')';
+          btn.addEventListener('click', function () {
+            ctSemId = sem.id;
+            renderCtSemPills();
+            buildEntryTable();
+            buildGoalsTable();
+            updateAllViews();
+            renderVaultView();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      /* =================================================================
+         5. BUILD PAGE 1 (CT MARKS & ENTRY) & PAGE 3 (GOALS)
+         ================================================================= */
+      function getDisplayCourseTitle(course) {
+        const elName = (hubElectives[ctSemId] || {})[course.code];
+        return elName ? elName : course.name;
+      }
+
+      function buildEntryTable() {
+        const sem = HUB_SEMESTERS.find(function (s) { return s.id === ctSemId; });
+        document.getElementById('entryHeading').textContent = (sem ? sem.name + ' (' + sem.short + ') — ' : '') + 'CT Marks & Entry';
+
+        const courses = getActiveCourses();
+        const tbody = document.getElementById('entryTableBody');
+        tbody.innerHTML = '';
+
+        courses.forEach(function (course, cIdx) {
+          const tr = document.createElement('tr');
+
+          const tdCourse = document.createElement('td');
+          tdCourse.className = 'course-col';
+          tdCourse.innerHTML =
+            '<div class="course-code">' + course.code + '</div>' +
+            '<div class="course-title">' + getDisplayCourseTitle(course) + '</div>';
+          tr.appendChild(tdCourse);
+
+          for (let i = 0; i < 4; i++) {
+            const td = document.createElement('td');
+            const wrap = document.createElement('div');
+            wrap.className = 'ct-input-wrap';
+
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.min = '0';
+            input.max = '20';
+            input.step = '0.5';
+            input.placeholder = '—';
+            input.className = 'score-input';
+            input.value = course.cts[i];
+            input.dataset.course = cIdx;
+            input.dataset.field = 'ct';
+            input.dataset.ctIndex = i;
+            input.addEventListener('input', onScoreInput);
+
+            const tag = document.createElement('span');
+            tag.className = 'dropped-tag';
+            tag.id = 'drop-tag-' + cIdx + '-' + i;
+
+            wrap.appendChild(input);
+            wrap.appendChild(tag);
+            td.appendChild(wrap);
+            tr.appendChild(td);
+          }
+
+          const tdAvg = document.createElement('td');
+          tdAvg.innerHTML =
+            '<div class="avg-display" id="avg-val-' + cIdx + '">0.00</div>' +
+            '<div class="avg-sub" id="avg-sub-' + cIdx + '">0/4 entered</div>';
+          tr.appendChild(tdAvg);
+
+          const tdAssign = document.createElement('td');
+          const assignInp = document.createElement('input');
+          assignInp.type = 'number';
+          assignInp.min = '0';
+          assignInp.max = '10';
+          assignInp.step = '0.5';
+          assignInp.placeholder = '—';
+          assignInp.className = 'score-input';
+          assignInp.value = course.assignment;
+          assignInp.dataset.course = cIdx;
+          assignInp.dataset.field = 'assignment';
+          assignInp.addEventListener('input', onScoreInput);
+          tdAssign.appendChild(assignInp);
+          tr.appendChild(tdAssign);
+
+          const tdAttend = document.createElement('td');
+          const attendInp = document.createElement('input');
+          attendInp.type = 'number';
+          attendInp.min = '0';
+          attendInp.max = '10';
+          attendInp.step = '0.5';
+          attendInp.placeholder = '—';
+          attendInp.className = 'score-input';
+          attendInp.value = course.attendance;
+          attendInp.dataset.course = cIdx;
+          attendInp.dataset.field = 'attendance';
+          attendInp.addEventListener('input', onScoreInput);
+          tdAttend.appendChild(attendInp);
+          tr.appendChild(tdAttend);
+
+          const tdGrade = document.createElement('td');
+          tdGrade.innerHTML = '<span class="badge badge-mid" id="grade-badge-' + cIdx + '">N/A</span>';
+          tr.appendChild(tdGrade);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function buildGoalsTable() {
+        const courses = getActiveCourses();
+        const tbody = document.getElementById('goalsTableBody');
+        tbody.innerHTML = '';
+
+        courses.forEach(function (course, cIdx) {
+          const tr = document.createElement('tr');
+
+          const tdCourse = document.createElement('td');
+          tdCourse.className = 'course-col';
+          tdCourse.innerHTML =
+            '<div class="course-code">' + course.code + '</div>' +
+            '<div class="course-title">' + getDisplayCourseTitle(course) + '</div>';
+          tr.appendChild(tdCourse);
+
+          const tdInternal = document.createElement('td');
+          tdInternal.innerHTML =
+            '<div class="avg-display" id="goal-internal-' + cIdx + '">0.00</div>' +
+            '<div class="avg-sub">out of 40</div>';
+          tr.appendChild(tdInternal);
+
+          const tdSelect = document.createElement('td');
+          const select = document.createElement('select');
+          select.className = 'goal-select';
+          select.dataset.course = cIdx;
+          GRADE_OPTIONS.forEach(function (opt) {
+            const o = document.createElement('option');
+            o.value = String(opt.min);
+            o.textContent = opt.label + ' (' + opt.min + '%+)';
+            if (course.target === opt.min) o.selected = true;
+            select.appendChild(o);
+          });
+          select.addEventListener('change', function (e) {
+            getActiveCourses()[cIdx].target = parseInt(e.target.value, 10);
+            saveAllCtData();
+            updateAllViews();
+          });
+          tdSelect.appendChild(select);
+          tr.appendChild(tdSelect);
+
+          const tdNeeded = document.createElement('td');
+          tdNeeded.id = 'goal-needed-' + cIdx;
+          tr.appendChild(tdNeeded);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function onScoreInput(e) {
+        const el = e.target;
+        const cIdx = parseInt(el.dataset.course, 10);
+        const field = el.dataset.field;
+        const courses = getActiveCourses();
+
+        if (field === 'ct') {
+          const ctIdx = parseInt(el.dataset.ctIndex, 10);
+          courses[cIdx].cts[ctIdx] = el.value;
+        } else if (field === 'assignment') {
+          courses[cIdx].assignment = el.value;
+        } else if (field === 'attendance') {
+          courses[cIdx].attendance = el.value;
+        }
+
+        saveAllCtData();
+        updateAllViews();
+      }
+
+      /* =================================================================
+         6. UPDATE ALL CT METRICS, PROGRESS BARS, GOALS & CHART
+         ================================================================= */
+      function updateAllViews() {
+        const courses = getActiveCourses();
+        const maxCts = courses.length * 4;
+        let totalCompleted = 0;
+        let sumBestAvg = 0;
+        let activeCourses = 0;
+        let bestCourse = null;
+        let achievableCount = 0;
+
+        const progList = document.getElementById('progressList');
+        progList.innerHTML = '';
+
+        courses.forEach(function (course, cIdx) {
+          const m = computeMetrics(course);
+
+          totalCompleted += m.completedCts;
+          if (m.completedCts > 0) {
+            sumBestAvg += m.bestAvg;
+            activeCourses++;
+            if (!bestCourse || m.bestAvg > bestCourse.avg) {
+              bestCourse = { code: course.code, avg: m.bestAvg };
+            }
+          }
+          if (m.achievable) achievableCount++;
+
+          const ctInputs = document.querySelectorAll('#entryTableBody input[data-course="' + cIdx + '"][data-field="ct"]');
+          ctInputs.forEach(function (inp) {
+            const idx = parseInt(inp.dataset.ctIndex, 10);
+            const dropTag = document.getElementById('drop-tag-' + cIdx + '-' + idx);
+            inp.classList.remove('counted', 'dropped');
+            dropTag.textContent = '';
+
+            if (m.droppedIndex === idx) {
+              inp.classList.add('dropped');
+              dropTag.textContent = 'Dropped';
+            } else if (m.bestIndices.indexOf(idx) !== -1) {
+              inp.classList.add('counted');
+            }
+          });
+
+          document.getElementById('avg-val-' + cIdx).textContent = m.bestAvg.toFixed(2);
+          document.getElementById('avg-sub-' + cIdx).textContent = m.completedCts + '/4 CTs entered';
+
+          const badge = document.getElementById('grade-badge-' + cIdx);
+          if (m.completedCts > 0) {
+            badge.textContent = m.ctPct.toFixed(0) + '% · ' + m.grade.label;
+            badge.className = 'badge ' + m.grade.cls;
+          } else {
+            badge.textContent = 'N/A';
+            badge.className = 'badge badge-mid';
+          }
+
+          const ctProgPct = (m.completedCts / 4) * 100;
+          const item = document.createElement('div');
+          item.className = 'course-prog-item';
+          item.innerHTML =
+            '<div class="course-prog-top">' +
+              '<strong>' + course.code + '</strong>' +
+              '<span>Target: ' + m.target + '%</span>' +
+            '</div>' +
+            '<div class="bar-row">' +
+              '<div class="bar-label"><span>CT Completion</span><span>' + m.completedCts + ' / 4 CTs (' + ctProgPct.toFixed(0) + '%)</span></div>' +
+              '<div class="bar-track"><div class="bar-fill fill-green" style="width:' + ctProgPct + '%;"></div></div>' +
+            '</div>' +
+            '<div class="bar-row">' +
+              '<div class="bar-label"><span>Target Marks Secured</span><span>' + m.internalTotal.toFixed(1) + ' / ' + m.target + ' (' + m.targetProgress.toFixed(1) + '%)</span></div>' +
+              '<div class="bar-track"><div class="bar-fill fill-gold" style="width:' + m.targetProgress + '%;"></div></div>' +
+            '</div>';
+          progList.appendChild(item);
+
+          document.getElementById('goal-internal-' + cIdx).textContent = m.internalTotal.toFixed(2);
+          const neededCell = document.getElementById('goal-needed-' + cIdx);
+          if (m.neededFinal <= 0) {
+            neededCell.innerHTML = '<span class="badge badge-aplus">Target Achieved!</span>';
+          } else if (m.neededFinal > 60) {
+            neededCell.innerHTML = '<span class="badge badge-low">Need ' + m.neededFinal.toFixed(1) + ' (&gt;60)</span>';
+          } else {
+            const cls = m.neededFinal <= 42 ? 'badge-aplus' : (m.neededFinal <= 50 ? 'badge-good' : 'badge-low');
+            neededCell.innerHTML = '<span class="badge ' + cls + '">Need ' + m.neededFinal.toFixed(1) + '+ / 60</span>';
+          }
+        });
+
+        const overallAvg = activeCourses > 0 ? sumBestAvg / activeCourses : 0;
+        document.getElementById('kpiAvg').textContent = overallAvg.toFixed(2) + ' / 20';
+        document.getElementById('kpiAvgPct').textContent = ((overallAvg / 20) * 100).toFixed(1) + '% across ' + activeCourses + ' active course(s)';
+
+        document.getElementById('kpiCompleted').textContent = totalCompleted + ' / ' + maxCts;
+        document.getElementById('kpiCompletedPct').textContent = (maxCts > 0 ? ((totalCompleted / maxCts) * 100).toFixed(0) : 0) + '% of semester tests entered';
+
+        if (bestCourse) {
+          document.getElementById('kpiBestCourse').textContent = bestCourse.code;
+          document.getElementById('kpiBestScore').textContent = 'Avg ' + bestCourse.avg.toFixed(2) + ' / 20 (' + ((bestCourse.avg / 20) * 100).toFixed(0) + '%)';
+        } else {
+          document.getElementById('kpiBestCourse').textContent = '—';
+          document.getElementById('kpiBestScore').textContent = 'No scores entered yet';
+        }
+
+        document.getElementById('kpiTargetCount').textContent = achievableCount + ' / ' + courses.length;
+
+        drawBarChart();
+      }
+
+      /* =================================================================
+         7. CANVAS BAR CHART (CT SUMMARY)
+         ================================================================= */
+      function drawBarChart() {
+        const canvas = document.getElementById('ctBarChart');
+        if (!canvas || !canvas.getContext) return;
+        const courses = getActiveCourses();
+        if (courses.length === 0) return;
+
+        const container = canvas.parentElement;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const gridColor = isLight ? 'rgba(27, 59, 43, 0.14)' : 'rgba(249, 246, 238, 0.12)';
+        const labelColor = isLight ? '#375544' : '#DCD5C1';
+        const valueColor = isLight ? '#1B3B2B' : '#F9F6EE';
+        const goldLine = isLight ? '#C2961C' : '#E5C158';
+
+        const padTop = 30;
+        const padBottom = 44;
+        const padLeft = 42;
+        const padRight = 24;
+        const chartW = w - padLeft - padRight;
+        const chartH = h - padTop - padBottom;
+
+        ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let val = 0; val <= 20; val += 5) {
+          const y = padTop + chartH - (val / 20) * chartH;
+          ctx.beginPath();
+          ctx.strokeStyle = gridColor;
+          ctx.lineWidth = 1;
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + chartW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = labelColor;
+          ctx.fillText(String(val), padLeft - 10, y);
+        }
+
+        const yBench = padTop + chartH - (16 / 20) * chartH;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = goldLine;
+        ctx.lineWidth = 1.6;
+        ctx.moveTo(padLeft, yBench);
+        ctx.lineTo(padLeft + chartW, yBench);
+        ctx.stroke();
+        ctx.restore();
+
+        const slotW = chartW / courses.length;
+        const barW = Math.min(72, slotW * 0.56);
+
+        courses.forEach(function (course, i) {
+          const m = computeMetrics(course);
+          const barH = (m.bestAvg / 20) * chartH;
+          const x = padLeft + i * slotW + (slotW - barW) / 2;
+          const y = padTop + chartH - barH;
+          const r = Math.min(10, barH / 2, barW / 2);
+
+          if (barH > 1) {
+            const grad = ctx.createLinearGradient(0, y, 0, padTop + chartH);
+            if (m.bestAvg >= 16) {
+              grad.addColorStop(0, isLight ? '#E5C158' : '#F2D479');
+              grad.addColorStop(1, isLight ? '#C2961C' : '#C99B24');
+            } else {
+              grad.addColorStop(0, isLight ? '#2E6147' : '#58B884');
+              grad.addColorStop(1, isLight ? '#1B3B2B' : '#244C38');
+            }
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(x, padTop + chartH);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.lineTo(x + barW - r, y);
+            ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+            ctx.lineTo(x + barW, padTop + chartH);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.fillStyle = valueColor;
+          ctx.font = '700 13px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(m.bestAvg.toFixed(2), x + barW / 2, Math.max(padTop - 4, y - 6));
+
+          ctx.fillStyle = labelColor;
+          ctx.font = '700 12.5px Georgia, "Times New Roman", serif';
+          ctx.textBaseline = 'top';
+          ctx.fillText(course.code, x + barW / 2, padTop + chartH + 14);
+        });
+      }
+
+      /* =================================================================
+         8. STUDY VAULT (YOUTUBE, SLIDES, BOOKS, PYQ, ASSIGNMENTS)
+         ================================================================= */
+      function normalizeLink(raw) {
+        const trimmed = (raw || '').trim();
+        if (!trimmed) return { href: '', isLocal: false, raw: '' };
+        // Windows drive path e.g. E:\Folder\file.pdf or C:/Folder/file.pdf
+        if (/^[a-zA-Z]:[\\/]/.test(trimmed)) {
+          return {
+            href: 'file:///' + trimmed.replace(/\\/g, '/'),
+            isLocal: true,
+            raw: trimmed
+          };
+        }
+        if (/^file:\/\//i.test(trimmed)) {
+          return {
+            href: trimmed,
+            isLocal: true,
+            raw: trimmed
+          };
+        }
+        if (/^https?:\/\//i.test(trimmed)) {
+          return { href: trimmed, isLocal: false, raw: trimmed };
+        }
+        return { href: 'https://' + trimmed, isLocal: false, raw: trimmed };
+      }
+
+      function renderVaultView() {
+        const sem = HUB_SEMESTERS.find(function (s) { return s.id === ctSemId; });
+        if (!sem) return;
+
+        document.getElementById('vaultHeading').textContent = sem.name + ' (' + sem.short + ') — Study Vault';
+
+        const courses = getTheoryCoursesForSem(ctSemId);
+        const sel = document.getElementById('vaultCourseSelect');
+        const prevCourse = sel.value;
+        sel.innerHTML = '';
+        courses.forEach(function (c) {
+          const o = document.createElement('option');
+          o.value = c.code;
+          o.textContent = c.code + ' — ' + getDisplayCourseTitle(c);
+          sel.appendChild(o);
+        });
+        if (prevCourse && courses.some(function (c) { return c.code === prevCourse; })) {
+          sel.value = prevCourse;
+        }
+
+        const semVault = vaultData[ctSemId] || {};
+        const grid = document.getElementById('vaultCoursesGrid');
+        grid.innerHTML = '';
+        let totalItems = 0;
+
+        courses.forEach(function (course) {
+          const cVault = semVault[course.code] || {};
+          const card = document.createElement('div');
+          card.className = 'glass-card vault-course-card';
+
+          const courseTotal = VAULT_CATEGORIES.reduce(function (sum, cat) {
+            return sum + ((cVault[cat.key] || []).length);
+          }, 0);
+          totalItems += courseTotal;
+
+          const head = document.createElement('div');
+          head.className = 'vault-course-head';
+          head.innerHTML =
+            '<div>' +
+              '<div class="course-code">' + course.code + '</div>' +
+              '<div class="course-title">' + getDisplayCourseTitle(course) + '</div>' +
+            '</div>' +
+            '<span class="badge badge-mid">' + courseTotal + ' item(s)</span>';
+          card.appendChild(head);
+
+          VAULT_CATEGORIES.forEach(function (cat) {
+            const list = cVault[cat.key] || [];
+            const group = document.createElement('div');
+            group.className = 'vault-cat-group';
+
+            const catTitle = document.createElement('div');
+            catTitle.className = 'vault-cat-title';
+            catTitle.innerHTML = '<span>' + cat.icon + ' ' + cat.label + '</span><span>' + list.length + '</span>';
+            group.appendChild(catTitle);
+
+            if (list.length === 0) {
+              const empty = document.createElement('div');
+              empty.className = 'vault-empty';
+              empty.textContent = 'No items added yet';
+              group.appendChild(empty);
+            } else {
+              list.forEach(function (item, idx) {
+                const info = normalizeLink(item.url);
+                const row = document.createElement('div');
+                row.className = 'vault-item-row';
+
+                const textWrap = document.createElement('div');
+                textWrap.className = 'vault-item-info';
+                textWrap.innerHTML =
+                  '<div class="vault-item-title"></div>' +
+                  '<div class="vault-item-meta"></div>';
+                textWrap.querySelector('.vault-item-title').textContent = item.title;
+                textWrap.querySelector('.vault-item-meta').textContent = (info.isLocal ? 'Local: ' : '') + item.url;
+
+                const actions = document.createElement('div');
+                actions.className = 'vault-item-actions';
+
+                if (info.isLocal) {
+                  const copyBtn = document.createElement('button');
+                  copyBtn.type = 'button';
+                  copyBtn.className = 'btn btn-sm';
+                  copyBtn.textContent = '📋 Copy Path';
+                  copyBtn.addEventListener('click', function () {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                      navigator.clipboard.writeText(item.url).then(function () {
+                        showToast('File path copied!');
+                      }).catch(function () {
+                        showToast('Copy failed. Select path manually.');
+                      });
+                    } else {
+                      showToast('Path: ' + item.url);
+                    }
+                  });
+                  actions.appendChild(copyBtn);
+                }
+
+                const openLink = document.createElement('a');
+                openLink.className = 'btn btn-sm btn-gold';
+                openLink.href = info.href;
+                openLink.target = '_blank';
+                openLink.rel = 'noopener noreferrer';
+                openLink.textContent = cat.key === 'youtube' ? '▶ Watch' : '↗ Open';
+                actions.appendChild(openLink);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-sm btn-danger';
+                delBtn.textContent = '✕';
+                delBtn.title = 'Delete item';
+                delBtn.addEventListener('click', function () {
+                  vaultData[ctSemId][course.code][cat.key].splice(idx, 1);
+                  saveVaultData();
+                  renderVaultView();
+                  showToast('Item removed.');
+                });
+                actions.appendChild(delBtn);
+
+                row.appendChild(textWrap);
+                row.appendChild(actions);
+                group.appendChild(row);
+              });
+            }
+
+            card.appendChild(group);
+          });
+
+          grid.appendChild(card);
+        });
+
+        document.getElementById('vaultCountPill').textContent = totalItems + ' saved item(s)';
+      }
+
+      document.getElementById('vaultAddForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const code = document.getElementById('vaultCourseSelect').value;
+        const cat = document.getElementById('vaultCategorySelect').value;
+        const title = document.getElementById('vaultTitleInput').value.trim();
+        const url = document.getElementById('vaultLinkInput').value.trim();
+
+        if (!code || !cat || !title || !url) return;
+
+        if (!vaultData[ctSemId]) vaultData[ctSemId] = {};
+        if (!vaultData[ctSemId][code]) vaultData[ctSemId][code] = {};
+        if (!Array.isArray(vaultData[ctSemId][code][cat])) vaultData[ctSemId][code][cat] = [];
+
+        vaultData[ctSemId][code][cat].push({
+          title: title,
+          url: url,
+          addedAt: new Date().toISOString()
+        });
+
+        saveVaultData();
+        document.getElementById('vaultTitleInput').value = '';
+        document.getElementById('vaultLinkInput').value = '';
+        renderVaultView();
+        showToast('Added to Study Vault!');
+      });
+
+      /* =================================================================
+         9. DAY / NIGHT THEME TOGGLE
+         ================================================================= */
+      const themeToggle = document.getElementById('themeToggle');
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeToggle.textContent = theme === 'light' ? '🌙 Night Mode' : '☀️ Day Mode';
+        try {
+          localStorage.setItem(THEME_KEY, theme);
+        } catch (err) {}
+        drawBarChart();
+        if (document.getElementById('page-hub').classList.contains('active') && hubActiveView === 'analytics') {
+          drawHubTrendChart();
+        }
+      }
+
+      const initialTheme = (function () {
+        try { return localStorage.getItem(THEME_KEY) || 'dark'; }
+        catch (err) { return 'dark'; }
+      })();
+      applyTheme(initialTheme);
+
+      themeToggle.addEventListener('click', function () {
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'light' ? 'dark' : 'light');
+      });
+
+      /* =================================================================
+         10. FULL BACKUP: EXPORT JSON, IMPORT JSON, EXPORT CSV, RESET
+         ================================================================= */
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('exportJsonBtn').addEventListener('click', function () {
+        const payload = {
+          app: 'VoltTrack',
+          exportedAt: new Date().toISOString(),
+          allCtData: allCtData,
+          vaultData: vaultData,
+          hubGrades: hubGrades,
+          hubElectives: hubElectives
+        };
+        downloadFile('volttrack-full-backup.json', JSON.stringify(payload, null, 2), 'application/json');
+        showToast('Full backup exported!');
+      });
+
+      const importInput = document.getElementById('importJsonInput');
+      document.getElementById('importJsonBtn').addEventListener('click', function () {
+        importInput.value = '';
+        importInput.click();
+      });
+
+      importInput.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (parsed.allCtData) {
+              allCtData = parsed.allCtData;
+            } else if (Array.isArray(parsed.courses)) {
+              allCtData.s5 = parsed.courses;
+            }
+            if (parsed.vaultData) vaultData = parsed.vaultData;
+            if (parsed.hubGrades) hubGrades = parsed.hubGrades;
+            if (parsed.hubElectives) hubElectives = parsed.hubElectives;
+            saveAllCtData();
+            saveVaultData();
+            saveHubData();
+            buildEntryTable();
+            buildGoalsTable();
+            updateAllViews();
+            renderVaultView();
+            showToast('Backup restored successfully!');
+          } catch (err) {
+            showToast('Invalid JSON backup file.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', function () {
+        const headers = ['Semester', 'Course Code', 'Course Name', 'CT 1', 'CT 2', 'CT 3', 'CT 4', 'Best-3 Avg', 'Assignment', 'Attendance', 'Internal (/40)', 'Target (%)', 'Final Needed (/60)', 'CTs Completed'];
+        const lines = [headers.join(',')];
+
+        HUB_SEMESTERS.forEach(function (sem) {
+          const list = allCtData[sem.id] || [];
+          list.forEach(function (course) {
+            const m = computeMetrics(course);
+            const neededText = m.neededFinal <= 0 ? 'Achieved' : (m.neededFinal > 60 ? '>60' : m.neededFinal.toFixed(1));
+            lines.push([
+              '"' + sem.short + '"',
+              '"' + course.code + '"',
+              '"' + course.name + '"',
+              course.cts[0],
+              course.cts[1],
+              course.cts[2],
+              course.cts[3],
+              m.bestAvg.toFixed(2),
+              course.assignment,
+              course.attendance,
+              m.internalTotal.toFixed(2),
+              course.target,
+              '"' + neededText + '"',
+              m.completedCts + '/4'
+            ].join(','));
+          });
+        });
+
+        downloadFile('volttrack-ct-summary.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+        showToast('CSV exported successfully!');
+      });
+
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('resetDataBtn').addEventListener('click', function () {
+        const sem = HUB_SEMESTERS.find(function (s) { return s.id === ctSemId; });
+        document.getElementById('resetModalDesc').textContent =
+          'This will clear every CT score, assignment, and attendance mark for ' + (sem ? sem.name + ' (' + sem.short + ')' : 'this semester') + ' and reset targets back to A+ (80%).';
+        resetModal.classList.add('open');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', function () {
+        resetModal.classList.remove('open');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', function () {
+        allCtData[ctSemId] = createDefaultTheoryList(ctSemId);
+        saveAllCtData();
+        buildEntryTable();
+        buildGoalsTable();
+        updateAllViews();
+        resetModal.classList.remove('open');
+        showToast('Semester CT data cleared.');
+      });
+      resetModal.addEventListener('click', function (e) {
+        if (e.target === resetModal) resetModal.classList.remove('open');
+      });
+
+      /* =================================================================
+         11. ACADEMIC HUB (CGPA & ALL 8 SEMESTERS)
+         ================================================================= */
+      function hubGetGP(label) {
+        const g = HUB_GRADING.find(function (x) { return x.label === label; });
+        return g ? g.gp : null;
+      }
+
+      function hubCalcSem(semId) {
+        const sem = HUB_SEMESTERS.find(function (s) { return s.id === semId; });
+        if (!sem) return { gpa: null, earned: 0, failed: 0, total: 0 };
+        let sumCP = 0, sumC = 0, failed = 0, total = 0;
+        sem.courses.forEach(function (c) {
+          total += c.credit;
+          const gl = (hubGrades[semId] || {})[c.code];
+          const gp = gl ? hubGetGP(gl) : null;
+          if (gp === null) return;
+          if (gp === 0) { failed += c.credit; return; }
+          sumCP += c.credit * gp;
+          sumC += c.credit;
+        });
+        return {
+          gpa: sumC > 0 ? sumCP / sumC : null,
+          earned: sumC,
+          failed: failed,
+          total: total
+        };
+      }
+
+      function hubCalcCGPA() {
+        let sumCP = 0, sumC = 0;
+        HUB_SEMESTERS.forEach(function (sem) {
+          const r = hubCalcSem(sem.id);
+          if (r.gpa !== null) {
+            sumCP += r.gpa * r.earned;
+            sumC += r.earned;
+          }
+        });
+        return {
+          cgpa: sumC > 0 ? (sumCP / sumC) : null,
+          earned: sumC
+        };
+      }
+
+      function renderHubKPIs() {
+        const overall = hubCalcCGPA();
+        let bestSem = null, bestGPA = -1, completedCount = 0;
+        HUB_SEMESTERS.forEach(function (sem) {
+          const r = hubCalcSem(sem.id);
+          if (r.gpa !== null) {
+            completedCount++;
+            if (r.gpa > bestGPA) {
+              bestGPA = r.gpa;
+              bestSem = sem.name;
+            }
+          }
+        });
+
+        document.getElementById('hubKpiCgpa').textContent = overall.cgpa !== null ? overall.cgpa.toFixed(2) : '—';
+        if (overall.cgpa !== null) {
+          const v = overall.cgpa;
+          const st = v >= 3.75 ? 'Distinction Standing' : v >= 3.25 ? 'Merit Standing' : v >= 2.5 ? 'Satisfactory' : 'Needs Improvement';
+          document.getElementById('hubKpiStanding').textContent = st;
+        } else {
+          document.getElementById('hubKpiStanding').textContent = 'Enter grades to calculate';
+        }
+        document.getElementById('hubKpiCredits').textContent = overall.earned.toFixed(2);
+        document.getElementById('hubKpiBestSem').textContent = bestSem ? bestSem : '—';
+        document.getElementById('hubKpiBestGpa').textContent = bestGPA >= 0 ? 'Highest GPA: ' + bestGPA.toFixed(2) : 'No completed semester yet';
+        document.getElementById('hubKpiSemDone').textContent = completedCount + ' / 8';
+      }
+
+      function renderHubSubnav() {
+        const nav = document.getElementById('hubSubnav');
+        nav.innerHTML = '';
+
+        HUB_SEMESTERS.forEach(function (sem) {
+          const r = hubCalcSem(sem.id);
+          const btn = document.createElement('button');
+          btn.className = 'hub-pill' + (hubActiveView === sem.id ? ' active' : '');
+          btn.innerHTML = sem.icon + ' ' + sem.name + ' <span class="pill-gpa">' + (r.gpa !== null ? '(' + r.gpa.toFixed(2) + ')' : '') + '</span>';
+          btn.addEventListener('click', function () {
+            hubActiveView = sem.id;
+            renderHubAll();
+          });
+          nav.appendChild(btn);
+        });
+
+        const aBtn = document.createElement('button');
+        aBtn.className = 'hub-pill' + (hubActiveView === 'analytics' ? ' active' : '');
+        aBtn.innerHTML = '📈 CGPA Analytics &amp; Predictor';
+        aBtn.addEventListener('click', function () {
+          hubActiveView = 'analytics';
+          renderHubAll();
+        });
+        nav.appendChild(aBtn);
+      }
+
+      function renderHubAll() {
+        renderHubKPIs();
+        renderHubSubnav();
+        const container = document.getElementById('hubContent');
+        container.innerHTML = '';
+
+        if (hubActiveView === 'analytics') {
+          renderHubAnalytics(container);
+        } else {
+          renderHubSemester(container, hubActiveView);
+        }
+      }
+
+      function renderHubSemester(container, semId) {
+        const sem = HUB_SEMESTERS.find(function (s) { return s.id === semId; });
+        if (!sem) return;
+        const r = hubCalcSem(sem.id);
+        const pct = r.total > 0 ? Math.round((r.earned / r.total) * 100) : 0;
+        const ringPct = r.gpa !== null ? r.gpa / 4.0 : 0;
+        const circ = 2 * Math.PI * 56;
+        const dash = ringPct * circ;
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const ringStroke = isLight ? '#244C38' : '#E5C158';
+        const trackStroke = isLight ? 'rgba(27,59,43,0.14)' : 'rgba(249,246,238,0.14)';
+
+        const overview = document.createElement('div');
+        overview.className = 'hub-overview-layout';
+        overview.innerHTML =
+          '<div class="glass hub-ring-card">' +
+            '<div class="hub-ring-wrap">' +
+              '<svg width="140" height="140" viewBox="0 0 140 140">' +
+                '<circle cx="70" cy="70" r="56" fill="none" stroke="' + trackStroke + '" stroke-width="10" />' +
+                '<circle cx="70" cy="70" r="56" fill="none" stroke="' + ringStroke + '" stroke-width="10" stroke-linecap="round" ' +
+                  'stroke-dasharray="' + dash.toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 70 70)" />' +
+              '</svg>' +
+              '<div class="hub-ring-center">' +
+                '<div class="hub-ring-val">' + (r.gpa !== null ? r.gpa.toFixed(2) : '—') + '</div>' +
+                '<div class="hub-ring-label">Sem GPA</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="glass" style="display:flex; flex-direction:column; gap:0;">' +
+            '<div class="hub-formula-bar" style="border-bottom:1px solid var(--table-line);">' +
+              '<div><strong style="font-family:var(--font-serif); font-size:20px;">' + sem.icon + ' ' + sem.name + ' Semester</strong>' +
+              '<div style="font-size:13px; color:var(--text-muted); margin-top:3px;">Total Credits: ' + r.total.toFixed(2) + ' &bull; Earned: ' + r.earned.toFixed(2) + ' &bull; Failed: ' + r.failed.toFixed(2) + ' &bull; Completion: ' + pct + '%</div></div>' +
+              '<div class="hub-formula-eq">GPA = &Sigma;(C&#x1D62; &times; G&#x1D62;) / &Sigma;(C&#x1D62;)</div>' +
+            '</div>' +
+            '<div class="table-scroll">' +
+              '<table class="smart-table" style="min-width:680px;">' +
+                '<thead><tr>' +
+                  '<th class="col-left">Course Code &amp; Title</th>' +
+                  '<th>Credits</th>' +
+                  '<th>Grade</th>' +
+                  '<th>Grade Point</th>' +
+                '</tr></thead>' +
+                '<tbody id="hubSemTbody"></tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>';
+        container.appendChild(overview);
+
+        const tbody = overview.querySelector('#hubSemTbody');
+        sem.courses.forEach(function (c) {
+          const saved = (hubGrades[sem.id] || {})[c.code] || '';
+          const gp = saved ? hubGetGP(saved) : null;
+          const badgeCls = gp === null ? 'badge-mid' : gp >= 3.5 ? 'badge-aplus' : gp >= 2.5 ? 'badge-good' : 'badge-low';
+
+          const tr = document.createElement('tr');
+          const tdCourse = document.createElement('td');
+          tdCourse.className = 'course-col';
+          tdCourse.innerHTML = '<div class="course-code">' + c.code + '</div><div class="course-title">' + c.name + '</div>';
+
+          if (c.elective && HUB_ELECTIVES[c.elective]) {
+            const elSel = document.createElement('select');
+            elSel.className = 'hub-elective-select';
+            const defOpt = document.createElement('option');
+            defOpt.value = '';
+            defOpt.textContent = '— Select ' + c.elective + ' —';
+            elSel.appendChild(defOpt);
+            const curEl = (hubElectives[sem.id] || {})[c.code] || '';
+            HUB_ELECTIVES[c.elective].forEach(function (name) {
+              const o = document.createElement('option');
+              o.value = name;
+              o.textContent = name;
+              if (curEl === name) o.selected = true;
+              elSel.appendChild(o);
+            });
+            elSel.addEventListener('change', function (e) {
+              if (!hubElectives[sem.id]) hubElectives[sem.id] = {};
+              hubElectives[sem.id][c.code] = e.target.value;
+              saveHubData();
+              if (ctSemId === sem.id) {
+                buildEntryTable();
+                buildGoalsTable();
+                updateAllViews();
+                renderVaultView();
+              }
+              showToast('Elective saved!');
+            });
+            tdCourse.appendChild(elSel);
+          }
+
+          const tdCr = document.createElement('td');
+          tdCr.innerHTML = '<span class="badge badge-mid">' + c.credit.toFixed(2) + '</span>';
+
+          const tdGrade = document.createElement('td');
+          const sel = document.createElement('select');
+          sel.className = 'hub-select';
+          const blank = document.createElement('option');
+          blank.value = '';
+          blank.textContent = '—';
+          sel.appendChild(blank);
+          HUB_GRADING.forEach(function (g) {
+            const o = document.createElement('option');
+            o.value = g.label;
+            o.textContent = g.label;
+            if (saved === g.label) o.selected = true;
+            sel.appendChild(o);
+          });
+          sel.addEventListener('change', function (e) {
+            if (!hubGrades[sem.id]) hubGrades[sem.id] = {};
+            hubGrades[sem.id][c.code] = e.target.value;
+            saveHubData();
+            renderHubAll();
+            showToast('Grade updated!');
+          });
+          tdGrade.appendChild(sel);
+
+          const tdGp = document.createElement('td');
+          tdGp.innerHTML = '<span class="badge ' + badgeCls + '">' + (gp !== null ? gp.toFixed(2) : '—') + '</span>';
+
+          tr.appendChild(tdCourse);
+          tr.appendChild(tdCr);
+          tr.appendChild(tdGrade);
+          tr.appendChild(tdGp);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderHubAnalytics(container) {
+        const grid = document.createElement('div');
+        grid.className = 'analytics-grid';
+        grid.innerHTML =
+          '<div class="glass chart-box">' +
+            '<div class="chart-head"><h3>Semester GPA Trend</h3><span>Scale: 0.00 – 4.00</span></div>' +
+            '<div class="canvas-container" style="height:280px;"><canvas id="hubTrendCanvas"></canvas></div>' +
+          '</div>' +
+          '<div class="glass progress-box">' +
+            '<h3>Grade Distribution</h3>' +
+            '<div class="hub-grade-bars" id="hubGradeDist"></div>' +
+          '</div>';
+        container.appendChild(grid);
+
+        const credCard = document.createElement('div');
+        credCard.className = 'glass panel-pad';
+        credCard.innerHTML = '<h3>Credit Completion by Semester</h3><p>Progress of earned credits across all 8 semesters.</p><div class="progress-list" id="hubCredList"></div>';
+        container.appendChild(credCard);
+
+        const predCard = document.createElement('div');
+        predCard.className = 'glass panel-pad';
+        predCard.innerHTML =
+          '<h3>CGPA Predictor</h3>' +
+          '<p>Enter your target CGPA to calculate the required average GPA in your remaining semesters.</p>' +
+          '<div class="hub-predict-row">' +
+            '<input type="number" step="0.01" min="0" max="4" id="hubTargetInput" class="hub-predict-input" placeholder="e.g. 3.75" />' +
+            '<button id="hubPredictBtn" class="btn btn-gold">Calculate Required GPA</button>' +
+          '</div>' +
+          '<div id="hubPredictOut" class="hub-predict-result"></div>';
+        container.appendChild(predCard);
+
+        const distWrap = document.getElementById('hubGradeDist');
+        const counts = {};
+        let totalGraded = 0;
+        HUB_GRADING.filter(function (g) { return g.gp !== null; }).forEach(function (g) { counts[g.label] = 0; });
+        HUB_SEMESTERS.forEach(function (sem) {
+          sem.courses.forEach(function (c) {
+            const gl = (hubGrades[sem.id] || {})[c.code];
+            if (gl && counts[gl] !== undefined) {
+              counts[gl]++;
+              totalGraded++;
+            }
+          });
+        });
+
+        if (totalGraded === 0) {
+          distWrap.innerHTML = '<div style="font-size:13.5px; color:var(--text-muted); padding:10px 0;">No grades entered yet. Select a semester above to start.</div>';
+        } else {
+          Object.keys(counts).forEach(function (label) {
+            if (counts[label] === 0) return;
+            const pct = (counts[label] / totalGraded) * 100;
+            const row = document.createElement('div');
+            row.className = 'bar-row';
+            row.innerHTML =
+              '<div class="bar-label"><span><strong>' + label + '</strong></span><span>' + counts[label] + ' course(s) (' + pct.toFixed(0) + '%)</span></div>' +
+              '<div class="bar-track"><div class="bar-fill ' + (label === 'A+' || label === 'A' ? 'fill-gold' : 'fill-green') + '" style="width:' + pct + '%;"></div></div>';
+            distWrap.appendChild(row);
+          });
+        }
+
+        const credList = document.getElementById('hubCredList');
+        HUB_SEMESTERS.forEach(function (sem) {
+          const r = hubCalcSem(sem.id);
+          const pct = r.total > 0 ? (r.earned / r.total) * 100 : 0;
+          const row = document.createElement('div');
+          row.className = 'bar-row';
+          row.innerHTML =
+            '<div class="bar-label"><span>' + sem.icon + ' ' + sem.name + '</span><span>' + r.earned.toFixed(2) + ' / ' + r.total.toFixed(2) + ' cr (' + pct.toFixed(0) + '%)</span></div>' +
+            '<div class="bar-track"><div class="bar-fill ' + (pct >= 100 ? 'fill-gold' : 'fill-green') + '" style="width:' + pct + '%;"></div></div>';
+          credList.appendChild(row);
+        });
+
+        document.getElementById('hubPredictBtn').addEventListener('click', function () {
+          const target = parseFloat(document.getElementById('hubTargetInput').value);
+          const out = document.getElementById('hubPredictOut');
+          if (isNaN(target) || target < 0 || target > 4) {
+            out.textContent = 'Please enter a valid target CGPA between 0.00 and 4.00.';
+            out.classList.add('show');
+            return;
+          }
+          let sumCP = 0, sumC = 0, remaining = 0, totalC = 0;
+          HUB_SEMESTERS.forEach(function (sem) {
+            const r = hubCalcSem(sem.id);
+            if (r.gpa !== null) {
+              sumCP += r.gpa * r.earned;
+              sumC += r.earned;
+              totalC += r.earned;
+            } else {
+              remaining++;
+              totalC += sem.courses.reduce(function (acc, c) { return acc + c.credit; }, 0);
+            }
+          });
+          if (remaining === 0) {
+            const overall = hubCalcCGPA();
+            out.textContent = 'All semesters are complete. Your final CGPA is ' + (overall.cgpa !== null ? overall.cgpa.toFixed(2) : '—') + '.';
+          } else {
+            const needed = (target * totalC - sumCP) / (totalC - sumC);
+            if (needed > 4) {
+              out.textContent = 'A target CGPA of ' + target.toFixed(2) + ' is not achievable with the remaining semesters.';
+            } else if (needed < 0) {
+              out.textContent = 'Great news! A target CGPA of ' + target.toFixed(2) + ' is already secured.';
+            } else {
+              out.textContent = 'You need an average GPA of ' + needed.toFixed(2) + ' across your remaining ' + remaining + ' semester(s) to reach CGPA ' + target.toFixed(2) + '.';
+            }
+          }
+          out.classList.add('show');
+        });
+
+        requestAnimationFrame(drawHubTrendChart);
+      }
+
+      function drawHubTrendChart() {
+        const canvas = document.getElementById('hubTrendCanvas');
+        if (!canvas || !canvas.getContext) return;
+        const container = canvas.parentElement;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const gridColor = isLight ? 'rgba(27, 59, 43, 0.14)' : 'rgba(249, 246, 238, 0.12)';
+        const labelColor = isLight ? '#375544' : '#DCD5C1';
+        const lineColor = isLight ? '#C2961C' : '#E5C158';
+        const valueColor = isLight ? '#1B3B2B' : '#F9F6EE';
+
+        const padTop = 26, padBottom = 38, padLeft = 40, padRight = 22;
+        const chartW = w - padLeft - padRight;
+        const chartH = h - padTop - padBottom;
+
+        ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let val = 0; val <= 4; val += 1) {
+          const y = padTop + chartH - (val / 4) * chartH;
+          ctx.beginPath();
+          ctx.strokeStyle = gridColor;
+          ctx.lineWidth = 1;
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + chartW, y);
+          ctx.stroke();
+          ctx.fillStyle = labelColor;
+          ctx.fillText(val.toFixed(1), padLeft - 8, y);
+        }
+
+        const slotW = chartW / HUB_SEMESTERS.length;
+        const pts = [];
+        HUB_SEMESTERS.forEach(function (sem, i) {
+          const r = hubCalcSem(sem.id);
+          const x = padLeft + i * slotW + slotW / 2;
+          ctx.fillStyle = labelColor;
+          ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(sem.short, x, padTop + chartH + 12);
+
+          if (r.gpa !== null) {
+            const y = padTop + chartH - (r.gpa / 4) * chartH;
+            pts.push({ x: x, y: y, val: r.gpa });
+          }
+        });
+
+        if (pts.length > 1) {
+          ctx.beginPath();
+          ctx.strokeStyle = lineColor;
+          ctx.lineWidth = 2.5;
+          pts.forEach(function (p, idx) {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+        }
+
+        pts.forEach(function (p) {
+          ctx.beginPath();
+          ctx.fillStyle = lineColor;
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = valueColor;
+          ctx.font = '700 11.5px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(p.val.toFixed(2), p.x, p.y - 8);
+        });
+      }
+
+      /* =================================================================
+         12. INITIALIZE
+         ================================================================= */
+      loadHubData();
+      loadAllCtData();
+      loadVaultData();
+      renderCtSemPills();
+      buildEntryTable();
+      buildGoalsTable();
+      updateAllViews();
+      renderVaultView();
+      window.addEventListener('resize', function () {
+        drawBarChart();
+        if (document.getElementById('page-hub').classList.contains('active') && hubActiveView === 'analytics') {
+          drawHubTrendChart();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
